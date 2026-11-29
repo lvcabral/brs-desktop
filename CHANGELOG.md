@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 <a name="v2.7.0"></a>
 
-## v2.7.0 - Engine Upgrade: UI Transitions, Background Worker and Device-faithful Layout
+## [v2.7.0 - Engine Upgrade: UI Transitions, Background Worker and Device-faithful Layout](https://github.com/lvcabral/brs-desktop/releases/tag/v2.7.0) - 29 Nov 2026
 
 This release bumps `brs-engine` to v2.7.3 and `brs-scenegraph` to v0.7.3, which makes the engine move, load and
 measure more like a Roku device. In **SceneGraph**, built-in UI motion is now animated: `PanelSet` slides its
@@ -51,7 +51,7 @@ Full Changelog: [v2.7.0]
 
 <a name="v2.6.2"></a>
 
-## v2.6.2 - Engine Upgrade: Server-Sent Events and GetRokuCustomerId
+## [v2.6.2 - Engine Upgrade: Server-Sent Events and GetRokuCustomerId](https://github.com/lvcabral/brs-desktop/releases/tag/v2.6.2) - 11 Oct 2026
 
 This release bumps `brs-engine` to v2.6.1 and `brs-scenegraph` to v0.6.1, completing the two **Roku OS 16.0**
 features left out of the previous engine release. `roUrlTransfer` now supports **Server-Sent Events (SSE)** through
@@ -85,7 +85,7 @@ Full Changelog: [v2.6.2]
 
 <a name="v2.6.1"></a>
 
-## v2.6.1 - Engine Upgrade: Effect Node, roWebSocket and Draw2D Updates
+## [v2.6.1 - Engine Upgrade: Effect Node, roWebSocket and Draw2D Updates](https://github.com/lvcabral/brs-desktop/releases/tag/v2.6.1) - 15 Sep 2026
 
 This release bumps `brs-engine` to v2.6.0 and `brs-scenegraph` to v0.6.0, bringing substantial **Roku OS 16.0**
 feature coverage. The new **`Effect`** node adds rounded corners, borders, and linear/radial gradients to
@@ -112,7 +112,7 @@ Full Changelog: [v2.6.1]
 
 <a name="v2.6.0"></a>
 
-## v2.6.0 - Registry by App Setting and Engine Rendezvous Fixes
+## [v2.6.0 - Registry by App Setting and Engine Rendezvous Fixes](https://github.com/lvcabral/brs-desktop/releases/tag/v2.6.0) - 08 Sep 2026
 
 This release adds a **Registry by App** device setting that segregates `roRegistrySection` data per running sideloaded app, and fixes a bug where some zip/bpk packages had their bytes corrupted while loading over the `executeFile` IPC path, throwing `unknown compression type` on otherwise-valid packages. The Home app also gets a couple of focus/title polish fixes, and console log tag coloring now covers a bracketed tag's full content instead of stopping at the first non-word character. Bumped `brs-engine` to v2.5.4 and `brs-scenegraph` to v0.5.4, fixing a `callFunc` issued onto a SceneGraph `Task` (or a Task-owned `Node`) silently running locally instead of rendezvousing to the owning thread — the root cause of a reported New Relic SDK crash — along with a container-copy fix for an `assocarray`/`array` holding a SceneGraph node, and a `PeekMessage()`/`GetMessage()` fix that stopped a duplicate HTTP request and `roUrlEvent` delivery loop.
 
@@ -144,7 +144,7 @@ Full Changelog: [v2.6.0]
 
 <a name="v2.5.2"></a>
 
-## v2.5.2 - Bug Fixes and Engine Upgrade
+## [v2.5.2 - Bug Fixes and Engine Upgrade](https://github.com/lvcabral/brs-desktop/releases/tag/v2.5.2) - 29 Aug 2026
 
 This release fixes file dialogs forgetting their last-used folder, the Copy Screenshot menu option sometimes becoming disabled while an app is running, and cross-origin credentialed requests failing after the Electron 43 CORS changes.
 
@@ -163,7 +163,7 @@ Full Changelog: [v2.5.2]
 
 <a name="v2.5.1"></a>
 
-## v2.5.1 - BrightScript-Aware Console Coloring
+## [v2.5.1 - BrightScript-Aware Console Coloring](https://github.com/lvcabral/brs-desktop/releases/tag/v2.5.1) - 21 Aug 2026
 
 This release gives the Editor console panel BrightScript-aware syntax coloring — strings, numbers, booleans, `invalid`, `<Component: ...>`/`<Function: ...>` references, `pkg:/`/`tmp:/` device URIs, GUIDs, XML tags, timestamps, backtrace structure, source comments, and `ERROR:`/`WARNING:`/`DEBUG:` labels are now colored distinctly instead of the generic Unix-console highlighting the terminal component shipped with by default. A new "Disable Console Log Coloring" option under Editor settings lets users opt back into plain text. Also fixes cross-origin channel content (e.g. S3-hosted posters/icons) failing to load after the Electron 43 upgrade.
 
@@ -183,7 +183,7 @@ Full Changelog: [v2.5.1]
 
 <a name="v2.5.0"></a>
 
-## v2.5.0 - SG Home App and Peer Roku Discovery Persistence
+## [v2.5.0 - SG Home App and Peer Roku Discovery Persistence](https://github.com/lvcabral/brs-desktop/releases/tag/v2.5.0) - 20 Aug 2026
 
 This release replaces the **Home app** by a new SceneGraph-based one, with support for removing sideloaded packages and jumping straight to a settings section. Roku peer device discovery results are now cached to disk so the peer menu is populated immediately on startup instead of waiting for a fresh network scan, and the **Deploy to Peer Roku** menu label now shows the discovered device's friendly name. The editor also gains a configurable console log level. Bumped `brs-engine` to v2.5.1 and `brs-scenegraph` to v0.5.1, bringing MPEG-DASH streaming support, an `hls.js` upgrade, and spec-compliant `AnimatedImage`/`roAnimatedImage`. Electron is also upgraded from v39 to v43, closing a security-patch gap.
 
@@ -219,7 +219,7 @@ Full Changelog: [v2.5.0]
 
 <a name="v2.4.0"></a>
 
-## v2.4.0 - Remote Screen and Rendezvous Tracking
+## [v2.4.0 - Remote Screen and Rendezvous Tracking](https://github.com/lvcabral/brs-desktop/releases/tag/v2.4.0) - 11 Aug 2026
 
 This release brings several new features and bug fixes to the BrightScript Simulator. Highlights include the new **Remote Screen** service for WebRTC video streaming, ECP rendezvous tracking for debugging, an 'Allow Remote Access' setting to restrict network services, and a new `target` command in the debug server. It also includes various bug fixes for the console, startup logic, and window sizing.
 
@@ -258,7 +258,7 @@ Full Changelog: [v2.4.0]
 
 <a name="v2.3.0"></a>
 
-## v2.3.0 - SceneGraph Node Complete and more!
+## [v2.3.0 - SceneGraph Node Complete and more!](https://github.com/lvcabral/brs-desktop/releases/tag/v2.3.0) - 26 Jul 2026
 
 This release brings a large set of new features, bug fixes, and infrastructure improvements to the BrightScript Simulator. Highlights include a Debug Server on telnet port 8080, a console search feature, clipboard paste support, OOM/crash recovery, video auto-play settings, custom device feature flags, auto-save in the editor, JPEG screenshot support, and a comprehensive Vitest test suite. The SceneGraph extension is now in **beta** status, and it's Node complete! See the **BrightScript Simulation Engine** [full changelog](https://github.com/lvcabral/brs-engine/releases/tag/v2.3.0) for all the language and framework features and improvements.
 
