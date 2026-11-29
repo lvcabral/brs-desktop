@@ -2,6 +2,53 @@
 
 All notable changes to this project will be documented in this file.
 
+<a name="v2.7.0"></a>
+
+## v2.7.0 - Engine Upgrade: UI Transitions, Background Worker and Device-faithful Layout
+
+This release bumps `brs-engine` to v2.7.3 and `brs-scenegraph` to v0.7.3, which makes the engine move, load and
+measure more like a Roku device. In **SceneGraph**, built-in UI motion is now animated: `PanelSet` slides its
+panels, and lists, grids, `RowList` and `ZoomRowList` ease each focus move. A new **Disable UI Transitions** option
+in **Settings > Display** turns them off. A `Group`'s `scale` and rotation pivot now apply to its whole subtree, and
+bounding rects, `DynamicKeyboard`, `LayoutGroup`, `ButtonGroup` and focus taken in a tree not yet attached to the
+scene all follow the device more closely. A closed `roSGScreen` now stops rendering and closing the last one ends
+the app. Two loops that ran a production app out of memory are fixed. In the **core engine**, `roTextureManager` and
+the `roUrlTransfer` `Async*` methods run on a background worker, so the app keeps running while images and
+transfers load. `cachefs:` keeps its contents across app launches. `Float`, `print`, `Str()`, `FormatJson()` and `^`
+handle numbers like the device. Function calls are now close to device speed, and tinted bitmaps are much faster
+to draw. On the simulator side, the Settings **Roku Model** list no longer comes up empty, a Windows bug that
+skipped part of every settings save is fixed, and macOS now ships separate x64 and arm64 builds instead of one
+universal build.
+
+See the **BrightScript Simulation Engine** [v2.7.0](https://github.com/lvcabral/brs-engine/releases/tag/v2.7.0), [v2.7.1](https://github.com/lvcabral/brs-engine/releases/tag/v2.7.1), [v2.7.2](https://github.com/lvcabral/brs-engine/releases/tag/v2.7.2) and [v2.7.3](https://github.com/lvcabral/brs-engine/releases/tag/v2.7.3) release notes for all the language and framework features and improvements.
+
+### New Features
+
+- Added a "Disable UI Transitions" display option that turns off the built-in SceneGraph motion, applied from the next app launch, by [@lvcabral](https://github.com/lvcabral) in [#367](https://github.com/lvcabral/brs-desktop/pull/367)
+
+### Bug Fixes
+
+- Fixed the Settings Roku Model list coming up empty when the engine's `deviceData` could not be cloned over IPC by [@lvcabral](https://github.com/lvcabral) in [#366](https://github.com/lvcabral/brs-desktop/pull/366)
+- Fixed calls to `BrowserWindow.getURL()`, which does not exist: on Windows it skipped the rest of every settings save, and it broke the `showEditor` IPC handler on all platforms, by [@lvcabral](https://github.com/lvcabral) in [#367](https://github.com/lvcabral/brs-desktop/pull/367)
+- Updated the SceneGraph warning dialog to say SceneGraph is in beta and the Roku OS baseline is 16.0 by [@lvcabral](https://github.com/lvcabral)
+
+### Maintenance
+
+- Shipped separate x64 and arm64 macOS builds instead of a universal one, and documented the Homebrew install, by [@lvcabral](https://github.com/lvcabral) in [#360](https://github.com/lvcabral/brs-desktop/pull/360)
+- Cleared every `npm audit` finding (`dompurify`, `vitest`, `@electron/asar` and a scoped `minimatch` override) by [@lvcabral](https://github.com/lvcabral) in [#367](https://github.com/lvcabral/brs-desktop/pull/367)
+
+### Dependency Bumps
+
+- Bump `brs-engine` from 2.6.1 to 2.7.3 by [@lvcabral](https://github.com/lvcabral)
+- Bump `brs-scenegraph` from 0.6.1 to 0.7.3 by [@lvcabral](https://github.com/lvcabral)
+- Bump `electron` from 43.7.9 to 43.8.3 by [@dependabot](https://github.com/dependabot) in [#365](https://github.com/lvcabral/brs-desktop/pull/365)
+- Bump `fast-uri` from 3.1.8 to 3.1.9 by [@dependabot](https://github.com/dependabot) in [#364](https://github.com/lvcabral/brs-desktop/pull/364)
+- Bump `undici` from 6.29.0 to 6.29.1 by [@dependabot](https://github.com/dependabot) in [#363](https://github.com/lvcabral/brs-desktop/pull/363)
+- Bump `serialize-javascript` from 7.0.7 to 7.1.4 by [@dependabot](https://github.com/dependabot) in [#362](https://github.com/lvcabral/brs-desktop/pull/362)
+- Bump `vite` from 8.2.2 to 8.3.5 by [@dependabot](https://github.com/dependabot) in [#361](https://github.com/lvcabral/brs-desktop/pull/361)
+
+Full Changelog: [v2.7.0]
+
 <a name="v2.6.2"></a>
 
 ## v2.6.2 - Engine Upgrade: Server-Sent Events and GetRokuCustomerId
@@ -963,6 +1010,7 @@ Binaries are published at the engine library repository: <https://github.com/lvc
 
 [Changes][v0.5.0-app]
 
+[v2.7.0]: https://github.com/lvcabral/brs-desktop/compare/v2.6.2...v2.7.0
 [v2.6.2]: https://github.com/lvcabral/brs-desktop/compare/v2.6.1...v2.6.2
 [v2.6.1]: https://github.com/lvcabral/brs-desktop/compare/v2.6.0...v2.6.1
 [v2.6.0]: https://github.com/lvcabral/brs-desktop/compare/v2.5.2...v2.6.0
