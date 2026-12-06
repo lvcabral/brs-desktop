@@ -6,17 +6,11 @@
  *  Licensed under the MIT License. See LICENSE in the repository root for license information.
  *--------------------------------------------------------------------------------------------*/
 import { app, BrowserWindow, ipcMain } from "electron";
-import { getAudioMuted, getSimulatorOption, getDisplayOption, getDeepLink } from "./settings";
+import { getAudioMuted, getSimulatorOption, getDisplayOption, getDeepLink, getMaxPackageSizeMB } from "./settings";
 import { runOnPeerRoku, resetPeerRoku } from "./roku";
 import { appFocused } from "./window";
 import { isValidUrl } from "./util";
-import {
-    BRS_HOME_APP_PATH,
-    EDITOR_CODE_BRS,
-    ICONS_DIR,
-    LOCAL_STORAGE_MIGRATED_MARKER,
-    MAX_PACKAGE_SIZE_MB,
-} from "../constants";
+import { BRS_HOME_APP_PATH, EDITOR_CODE_BRS, ICONS_DIR, LOCAL_STORAGE_MIGRATED_MARKER } from "../constants";
 import { iconFileName } from "./hash";
 import { zipSync, strToU8 } from "fflate";
 import path from "node:path";
@@ -211,12 +205,14 @@ splash_screen_hd=pkg:/images/splash-screen_hd.jpg`;
 }
 
 function executeFile(window, fileData, filePath, input) {
-    // Check file size limit
+    // Check file size limit (configurable in Settings, defaults to a Roku device's sideload limit).
+    // Every package source -- dialog, drag-and-drop, web installer, ECP, URL -- funnels through here.
     const fileSize = fileData.length || fileData.byteLength || 0;
     const fileSizeMB = fileSize / (1024 * 1024);
-    if (fileSizeMB > MAX_PACKAGE_SIZE_MB) {
+    const maxSizeMB = getMaxPackageSizeMB();
+    if (fileSizeMB > maxSizeMB) {
         const fSize = fileSizeMB.toFixed(2);
-        const errorMsg = `Package size (${fSize}MB) exceeds the maximum limit of ${MAX_PACKAGE_SIZE_MB}MB`;
+        const errorMsg = `Package size (${fSize}MB) exceeds the maximum limit of ${maxSizeMB}MB`;
         window.webContents.send("console", errorMsg, true);
         return;
     }

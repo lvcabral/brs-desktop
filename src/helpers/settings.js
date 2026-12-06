@@ -57,6 +57,7 @@ import {
     TELNET_PORT,
     DEBUG_PORT,
     REMOTE_SCREEN_PORT,
+    MAX_PACKAGE_SIZE_MB,
 } from "../constants";
 import { getLocalIps, formatPath, readJsonFile, writeJsonFile } from "./util";
 import { parseWithMaps } from "./mapJson";
@@ -98,6 +99,7 @@ export function getSettings(window) {
             simulator: {
                 options: ["statusBar", "debugOnCrash"],
                 theme: "purple",
+                maxPackageSize: MAX_PACKAGE_SIZE_MB,
                 skippedUpdateVersion: "",
             },
             services: {
@@ -280,8 +282,18 @@ export function getSettings(window) {
                                             label: "Disable Check for Updates on Startup",
                                             value: "disableCheckForUpdates",
                                         },
+                                        {
+                                            label: "Disable the Package Size Limit (allow apps larger than a Roku accepts)",
+                                            value: "disablePackageSizeLimit",
+                                        },
                                     ],
                                     help: "Configure your preferences for the Simulator window and debugging tools",
+                                },
+                                {
+                                    label: `Maximum Package Size in MB (default: ${MAX_PACKAGE_SIZE_MB})`,
+                                    key: "maxPackageSize",
+                                    type: "number",
+                                    help: "Packages larger than this are refused, as on a Roku device, unless the limit is disabled above",
                                 },
                                 {
                                     label: "Simulator UI Theme",
@@ -1469,6 +1481,20 @@ export function setThemeSource(userTheme, notifyApp) {
 export function getSimulatorOption(key) {
     const options = settings.value("simulator.options");
     return options?.includes(key) ?? false;
+}
+
+/**
+ * The largest package, in MB, that the simulator will run
+ * @returns {number} - The configured limit, the Roku default when the setting is missing or not a
+ * positive number, or Infinity when `disablePackageSizeLimit` is set
+ */
+export function getMaxPackageSizeMB() {
+    if (getSimulatorOption("disablePackageSizeLimit")) {
+        return Infinity;
+    }
+    // A number field can come back as a string, and a cleared field as "" (which Number() reads as 0).
+    const maxSize = Number(settings.value("simulator.maxPackageSize"));
+    return Number.isFinite(maxSize) && maxSize > 0 ? maxSize : MAX_PACKAGE_SIZE_MB;
 }
 
 export function getDeepLink() {
