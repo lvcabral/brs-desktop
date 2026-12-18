@@ -113,7 +113,7 @@
         "mousetrap": "^1.6.5",
         "network": "^0.7.0",
         "restana": "^4.9.9",
-        "ws": "^7.5.11",
+        "ws": "^7.5.14",
         "xmlbuilder": "^13.0.2"
     },
     "devDependencies": {
