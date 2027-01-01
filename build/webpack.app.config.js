@@ -3,7 +3,6 @@ const path = require("node:path");
 const merge = require("webpack-merge");
 const base = require("./webpack.base.config");
 const packageInfo = require("../package.json");
-const HtmlWebpackPlugin = require("html-webpack-plugin");
 const CopyWebpackPlugin = require("copy-webpack-plugin");
 const MonacoWebpackPlugin = require("monaco-editor-webpack-plugin");
 
@@ -14,11 +13,27 @@ const translateEnvToMode = (env) => {
   return "development";
 };
 
+// Fills in the `<%= name %>` placeholders of an HTML template. Anything else EJS-like is an error, since
+// it would otherwise reach the page verbatim.
+const renderTemplate = (params) => (content) => {
+  const html = content.toString().replaceAll(/<%= (\w+) %>/g, (_, name) => {
+    if (!Object.hasOwn(params, name)) {
+      throw new Error(`Unknown HTML template parameter: ${name}`);
+    }
+    return params[name];
+  });
+  if (html.includes("<%")) {
+    throw new Error("Unsupported HTML template syntax: only <%= name %> is available");
+  }
+  return html;
+};
+
 module.exports = (env) => {
   let libraryName = "brs";
   let fileApi = libraryName + ".api.js";
   let fileWrk = libraryName + ".worker.js";
   let fileExt = libraryName + "-sg.js";
+  const transform = renderTemplate({ appName: packageInfo.productName, brsApi: fileApi });
   if (env.production) {
     // Start release builds from an empty app/, since electron-builder packs all of it. Not `output.clean`:
     // both compilers below write to app/ in parallel, so each would wipe the other's output.
@@ -32,16 +47,9 @@ module.exports = (env) => {
       },
       mode: translateEnvToMode(env),
       plugins: [
-        new HtmlWebpackPlugin({
-          chunks: ["app"],
-          template: "src/app/index.ejs",
-          templateParameters: {
-            appName: packageInfo.productName,
-            brsApi: fileApi,
-          },
-        }),
         new CopyWebpackPlugin({
           patterns: [
+            { from: "src/app/index.ejs", to: "index.html", transform },
             // Glob covers preload.js and preloadKeys.js; both are copied unbundled because
             // Electron loads preload scripts as CommonJS.
             { context: "src/app/", from: "preload*.js", to: "../app" },
@@ -80,17 +88,9 @@ module.exports = (env) => {
           // Disable features we don't need to reduce bundle size
           features: ["!gotoSymbol", "!quickCommand", "!quickOutline", "!format", "!codeAction", "!suggest"],
         }),
-        new HtmlWebpackPlugin({
-          chunks: ["editor"],
-          template: "src/app/editor.ejs",
-          filename: "editor.html",
-          templateParameters: {
-            appName: packageInfo.productName,
-            brsApi: fileApi,
-          },
-        }),
         new CopyWebpackPlugin({
           patterns: [
+            { from: "src/app/editor.ejs", to: "editor.html", transform },
             {
               context: "node_modules/@lvcabral/electron-preferences/build/",
               from: "icons/**",

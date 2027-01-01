@@ -127,8 +127,8 @@
         "@types/request": "^2.47.0",
         "@vitest/coverage-v8": "^4.1.12",
         "babel-loader": "^10.1.1",
-        "brs-engine": "^2.7.3",
-        "brs-scenegraph": "^0.7.3",
+        "brs-engine": "^2.7.4",
+        "brs-scenegraph": "^0.7.4",
         "copy-webpack-plugin": "^14.0.0",
         "css-loader": "^6.7.3",
         "dotenv": "^16.4.7",
@@ -141,7 +141,6 @@
         "eslint-plugin-sonarjs": "^4.2.2",
         "eslint-plugin-unicorn": "^56.0.1",
         "globals": "^17.7.0",
-        "html-webpack-plugin": "^5.5.3",
         "json-url": "^4.0.0",
         "mark.js": "^8.11.1",
         "monaco-editor": "^0.56.0",
@@ -159,11 +158,14 @@
         "webpack-node-externals": "^3.0.0"
     },
     "overrides": {
-        "dompurify": "^3.4.17",
-        "@electron/asar": "^4.3.2",
+        "dompurify": "^3.5.0",
+        "@electron/asar": "^4.3.4",
         "@electron/universal": "^3.0.6",
         "filelist": "^2.0.2",
-        "minimatch@^10": "^11.0.1"
+        "minimatch@^10": "^11.0.33",
+        "glob@^14": "^15.0.14",
+        "semver@~7.7.3": "^7.8.6",
+        "tar@^7": "^8.2.1"
     },
     "prettier": {
         "trailingComma": "es5",
