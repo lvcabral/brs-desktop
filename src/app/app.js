@@ -513,6 +513,9 @@ api.receive("setHomeScreenMode", function (enabled) {
         }
     }
 });
+// Sent when a package is refused. Unlike setHomeScreenMode, it must leave launchAppId alone: the user may
+// have just picked another app that is waiting for the home screen to close.
+api.receive("restoreHomeScreen", startHomeApp);
 api.receive("setRegistryByApp", function (enabled) {
     registryByApp = enabled;
 });

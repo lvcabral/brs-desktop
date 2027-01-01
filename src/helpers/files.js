@@ -207,13 +207,17 @@ splash_screen_hd=pkg:/images/splash-screen_hd.jpg`;
 function executeFile(window, fileData, filePath, input) {
     // Check file size limit (configurable in Settings, defaults to a Roku device's sideload limit).
     // Every package source -- dialog, drag-and-drop, web installer, ECP, URL -- funnels through here.
+    // The bundled home app is exempt: a limit below its own size must not leave nothing to fall back to.
     const fileSize = fileData.length || fileData.byteLength || 0;
     const fileSizeMB = fileSize / (1024 * 1024);
     const maxSizeMB = getMaxPackageSizeMB();
-    if (fileSizeMB > maxSizeMB) {
+    if (fileSizeMB > maxSizeMB && filePath !== BRS_HOME_APP_PATH) {
         const fSize = fileSizeMB.toFixed(2);
         const errorMsg = `Package size (${fSize}MB) exceeds the maximum limit of ${maxSizeMB}MB`;
         window.webContents.send("console", errorMsg, true);
+        // An app picked on the home screen has already closed it, so bring it back. The renderer decides,
+        // as only it knows if another app is running or starting, which a refused upload must not replace.
+        window.webContents.send("restoreHomeScreen");
         return;
     }
     // Send the app to the simulator to be executed
