@@ -7,12 +7,12 @@
  *--------------------------------------------------------------------------------------------*/
 import fs from "node:fs";
 import path from "node:path";
-import { describe, it, expect, beforeAll, beforeEach } from "vitest";
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from "vitest";
 import { createFakeWindow, __registerWindow } from "../../mocks/electron.js";
 import { getTestUserData } from "../../setup/global.js";
 import { getSettings, getMaxPackageSizeMB, setSimulatorOption } from "../../../src/helpers/settings";
-import { loadFile } from "../../../src/helpers/files";
-import { MAX_PACKAGE_SIZE_MB } from "../../../src/constants";
+import { loadFile, loadUrl } from "../../../src/helpers/files";
+import { BRS_HOME_APP_PATH, MAX_PACKAGE_SIZE_MB } from "../../../src/constants";
 
 /**
  * `executeFile()` in src/helpers/files.js refuses packages larger than a size limit, mirroring a
@@ -82,6 +82,41 @@ describe("package size limit", () => {
 
         expect(window.sentOn("executeFile")).toHaveLength(0);
         expect(consoleErrors(window)).toContain("Package size (8.00MB) exceeds the maximum limit of 4MB");
+    });
+});
+
+describe("home screen after a refused package", () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+        vi.unstubAllGlobals();
+    });
+
+    it("asks the renderer to bring the home screen back", () => {
+        const window = __registerWindow(createFakeWindow(1));
+
+        loadFile([bigZip]);
+
+        expect(window.sentOn("restoreHomeScreen")).toHaveLength(1);
+    });
+
+    it("does the same for a package loaded from a URL", async () => {
+        vi.stubGlobal("fetch", async () => new Response(Buffer.alloc(8 * MB)));
+        const window = __registerWindow(createFakeWindow(1));
+
+        await loadUrl("http://localhost/big.zip");
+
+        expect(window.sentOn("restoreHomeScreen")).toHaveLength(1);
+    });
+
+    it("never applies the limit to the home app itself", () => {
+        settings.value("services.maxPackageSize", 0.1);
+        vi.spyOn(fs, "existsSync").mockReturnValue(true);
+        vi.spyOn(fs, "readFileSync").mockReturnValue(Buffer.alloc(MB));
+        const window = __registerWindow(createFakeWindow(1));
+
+        loadFile([BRS_HOME_APP_PATH]);
+
+        expect(window.sentOn("executeFile")).toHaveLength(1);
     });
 });
 
