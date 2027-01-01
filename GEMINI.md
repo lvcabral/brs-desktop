@@ -88,7 +88,7 @@ The **Main Process** (`src/main.js`) handles application lifecycle, creates brow
         return response;
     }
     ```
-*   **Settings Persistence (`src/helpers/settings.js`)**: Uses `@lvcabral/electron-preferences` to handle user-customizable settings (display resolution, overscan mode, audio mute, localization, remote controller key assignments, and remote services ports).
+*   **Settings Persistence (`src/helpers/settings.js`)**: Uses `@lvcabral/electron-preferences` to handle user-customizable settings (display resolution, overscan mode, audio mute, localization, remote controller key assignments, mouse capture, and remote services ports).
 
 ---
 
@@ -100,8 +100,9 @@ The **Renderer Process** handles UI rendering and executes the simulation runtim
     *   Feeds device metadata (serial numbers, display configuration, mock network properties) into the engine's initialization pipeline.
     *   Binds event handlers for mouse clicks, keyboard remote shortcuts, and gamepads to emulate the physical Roku remote.
     *   Handles audio volume management and coordinates virtual volume mounts (mounting `.zip` archives to `ext1:/`).
-*   **Roku SceneGraph Support**: Passes the `brs-sg.js` extension library path during initialization to support Roku OS SceneGraph XML components (experimental alpha).
-*   **Status Bar Module (`src/app/statusbar.js`)**: Updates real-time diagnostic indicators (audio state, listening network ports, localization locales, and CPU/FPS counters).
+*   **Roku SceneGraph Support**: Passes the `brs-sg.js` extension library path during initialization to support Roku OS SceneGraph XML components (currently in beta).
+*   **Mouse Capture (requires `brs-engine` >= 2.7.4)**: The opt-in `remote.mouseCapture` setting enables the engine's pointer lock (`enableMouse` / `brs.setControlMode({ mouse })`), for channels with `mouse_controls=1` in the manifest. The engine owns the capture itself and emits `mouseCapture`. `preload.js` only keeps desktop shortcuts out of the way while `#display` holds the lock, through `getKeyAction()` and `createEscapeTracker()` in `preloadKeys.js`.
+*   **Status Bar Module (`src/app/statusbar.js`)**: Updates real-time diagnostic indicators (audio state, mouse capture, listening network ports, localization locales, and CPU/FPS counters).
 
 ---
 
@@ -168,6 +169,7 @@ To keep the execution environment safe, code running in the Chromium Renderer ca
 | `runFile` / `runUrl` | Renderer -> Main | Triggers compilation/execution of a side-loaded package or script. |
 | `executeFile` | Main -> Renderer | Instructs `brs-engine` to load and run a channel package. |
 | `postKeyPress` | Main -> Renderer | Relays keydown/keyup events received from the ECP API server. |
+| `setMouseCapture` | Main -> Renderer | Turns the engine's mouse capture on or off when the settings are saved. |
 | `mountExternalVolume` | Main -> Renderer | Requests virtual attachment of a mock external drive file buffer. |
 | `rtcSignal` | Both directions | Relays WebRTC offers, answers and ICE candidates between the Renderer's peer connections and a Remote Screen viewer socket. |
 | `rtcViewerJoined` / `rtcViewerLeft` | Main -> Renderer | Announces a Remote Screen viewer arriving or leaving, so the Renderer creates or tears down its peer connection. |

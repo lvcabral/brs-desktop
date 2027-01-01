@@ -1,5 +1,5 @@
 # Building from Source
-The BrightScript Simulator Desktop App project is being developed using the [Electron framework](https://electronjs.org/), and it also uses `yarn` for dependency management.
+The BrightScript Simulator Desktop App project is being developed using the [Electron framework](https://electronjs.org/), and it also uses `npm` for dependency management.
 
 ## Prerequisites
 To build the project you will need `NodeJS`, so you'll need to [install that first](https://nodejs.org).
@@ -30,7 +30,7 @@ This project uses [Webpack](https://webpack.js.org/) to build the source code in
 
 Below the list of available build commands for each platform:
 
-#### macOS 64 bits (.dmg)
+#### macOS Apple Silicon and Intel (.dmg and .zip)
 
 Run from macOS `terminal`:
 ```console
@@ -59,4 +59,16 @@ $ npm run dist-linux64
 Run from Linux `terminal`:
 ```console
 $ npm run dist-deb64
+```
+#### Linux ARM 32 bits (AppImage)
+
+Run from Linux `terminal`:
+```console
+$ npm run dist-linuxarm
+```
+#### Linux ARM 64 bits (Debian)
+
+Run from Linux `terminal`:
+```console
+$ npm run dist-linuxarm64
 ```

@@ -2,7 +2,7 @@
 
 [![screenshots](./docs/images/brs-desktop.png)](./docs/images/brs-desktop.png)
 
-[![Version 2.7.0](https://img.shields.io/badge/Version-2.7.0-blue.svg?logo=github)](https://github.com/lvcabral/brs-desktop/releases/)
+[![Version 2.7.1](https://img.shields.io/badge/Version-2.7.1-blue.svg?logo=github)](https://github.com/lvcabral/brs-desktop/releases/)
 [![License](https://img.shields.io/github/license/lvcabral/brs-desktop?logo=github)](https://github.com/lvcabral/brs-desktop/blob/master/LICENSE)
 [![Build](https://github.com/lvcabral/brs-desktop/actions/workflows/build.yml/badge.svg)](https://github.com/lvcabral/brs-desktop/actions/workflows/build.yml)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=lvcabral_brs-emu-app&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=lvcabral_brs-emu-app)
@@ -18,6 +18,7 @@ The objective of this application is to extend the `brs-engine`, making it a ful
 - ECP-2 Service (WebSockets), supporting the Roku mobile application to control the simulator.
 - Remote Console (Telnet: ports 8085 and 8080), enabling remote Debugging.
 - Customization of display, audio, device model and information, controls, captioning and localization.
+- Mouse controls for games (experimental, simulator only), to look around with the mouse while moving with the keyboard.
 - Code Editor and Console for BrightScript code development and debugging.
 
 With remote services enabled, the desktop simulator can be detected and [integrated](./docs/vscode-integration.md) to the [VS Code BrightScript Extension](https://marketplace.visualstudio.com/items?itemName=RokuCommunity.brightscript), and other development tools, as a real Roku device, for deploy, control, deep linking and debugging. You can find the installers for this desktop application (for all platforms) in the [Releases](https://github.com/lvcabral/brs-desktop/releases) page.
@@ -60,6 +61,7 @@ Below you will find the links for the documentation of this project, how to use,
 - [Settings Screen](docs/how-to-use.md#settings-screen)
 - [Command Line Options](docs/how-to-use.md#command-line-options)
 - [Keyboard and Game Pad Control](docs/control-reference.md)
+- [Mouse Controls for Games](docs/control-reference.md#mouse-controls)
 - [Remote Access Services](docs/remote-access.md)
 - [Integration with VS Code](docs/vscode-integration.md)
 

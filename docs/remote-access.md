@@ -1,6 +1,6 @@
 # Remote Access Services
 
-The **BrightScript Simulator** desktop app, the same way all Roku devices, implements some remote access services in order to enable automation and monitoring of the apps being executed. It allows among other possibilities, to integrate the simulator to the [VSCode BrightScript Extension](https://marketplace.visualstudio.com/items?itemName=celsoaf.brightscript) (see [how to integrate to VSCode](vscode-integration.md)). Below you will find a quick reference documentation about the services available.
+The **BrightScript Simulator** desktop app, the same way all Roku devices, implements some remote access services in order to enable automation and monitoring of the apps being executed. It allows among other possibilities, to integrate the simulator to the [VSCode BrightScript Extension](https://marketplace.visualstudio.com/items?itemName=RokuCommunity.brightscript) (see [how to integrate to VSCode](vscode-integration.md)). Below you will find a quick reference documentation about the services available.
 
 ## Restricting Access to This Machine
 
@@ -19,11 +19,11 @@ This service allows you to remotely _side load_ an app in the simulator, it has 
 
 [![Application Installer](./images/installer-screenshot.gif)](./images/installer-screenshot.gif)
 
-The **Development Application Installer**  by default listens to the _TCP_ port 80 and requires authentication to be used. Because this port is the default _HTTP_ port, it may cause conflict with existing services or be blocked by IT security policies. To overcome that, is possible to configure a different port, either using the [Settings Screen](docs/how-to-use.md#settings-screen) or running the simulator with the command line `--web=<newport>`, this option is saved in the app local storage. An icon is shown in the status bar with the listening port number indicating the service is active, if the icon is clicked it will open the Installer page on the default browser (image above).
+The **Development Application Installer**  by default listens to the _TCP_ port 80 and requires authentication to be used. Because this port is the default _HTTP_ port, it may cause conflict with existing services or be blocked by IT security policies. To overcome that, is possible to configure a different port, either using the [Settings Screen](how-to-use.md#settings-screen) or running the simulator with the command line `--web=<newport>`, this option is saved in the app local storage. An icon is shown in the status bar with the listening port number indicating the service is active, if the icon is clicked it will open the Installer page on the default browser (image above).
 
-The **Installer** default user and password are both `rokudev`, besides the [Settings Screen](docs/how-to-use.md#settings-screen), the password can also be changed (and saved) by using the command line `--pwd=<newpwd>`.
+The **Installer** default user and password are both `rokudev`, besides the [Settings Screen](how-to-use.md#settings-screen), the password can also be changed (and saved) by using the command line `--pwd=<newpwd>`.
 
-The simulator allows you to limit packages sizes (same as the Roku Developer Portal limits submissions larger than 4MB). To run bigger apps, increase **Max Package Size (MB)** under **Application Installer (Web)** in the **Services** section of the [Settings Screen](how-to-use.md#settings-screen). The limit applies to every app loaded in the simulator, not only the ones sent through the **Installer**.
+The simulator limits the size of the packages to 7 MB by default (the Roku Developer Portal also has a limit for submissions, of 4 MB). To run bigger apps, increase **Max Package Size (MB)** under **Application Installer (Web)** in the **Services** section of the [Settings Screen](how-to-use.md#settings-screen). The limit applies to every app loaded in the simulator, not only the ones sent through the **Installer**.
 
 > [!IMPORTANT]
 >
@@ -34,7 +34,7 @@ The simulator allows you to limit packages sizes (same as the Roku Developer Por
 
 Once it's enabled the **ECP API** allows the simulator to be controlled over the network by providing a number of external control commands. When the **ECP** is enabled it is discoverable using **SSDP** (Simple Service Discovery Protocol) just like a Roku device. **ECP** is a simple _RESTful API_ that can be accessed by programs in virtually any programming environment. Please check the [ECP official documentation](https://developer.roku.com/docs/developer-program/dev-tools/external-control-api.md) for detailed documentation of the protocol.
 
-The **ECP** listens to the _TCP_ port 8060 and is disabled by default, it can be enabled either by using the options under the [Device Menu](how-to-use.md#device-menu) or via the [command line option](how-to-use.md#command-line-options) `--ecp`. An icon on the status bar with the port number indicates that the service is active, if the icon is clicked it shows the XML result of the `query/device-info` command on the default browser.
+The **ECP** listens to the _TCP_ port 8060 and is enabled by default, it can be disabled or enabled again by using the options under the [Device Menu](how-to-use.md#device-menu) or via the [command line option](how-to-use.md#command-line-options) `--ecp`. An icon on the status bar with the port number indicates that the service is active, if the icon is clicked it shows the XML result of the `query/device-info` command on the default browser.
 
 ### Supported Commands
 
@@ -70,7 +70,7 @@ The simulator now supports the interactive debugging using the **Remote Console*
 - `cont|c` - Continue script execution
 - `down|d` - Move down the function context chain one
 - `exit|q` - Exit shell
-- `gc` - Run garbage collector"
+- `gc` - Run garbage collector
 - `last|l` - Show last line that executed
 - `next|n` - Show the next line to execute
 - `list` - List current function

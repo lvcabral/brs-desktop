@@ -19,6 +19,7 @@ This section will describe the options available on the application menu, please
 ### Edit Menu
 
 - Copy Screenshot - Copies the current screen image to the OS clipboard
+- Paste - Types the text from the OS clipboard into the running app
 - Settings - Opens the Settings configuration screen (see details below) - In macOS this option is under the Application menu
 
 ### Device Menu
@@ -32,15 +33,18 @@ This section will describe the options available on the application menu, please
   - Guide Lines - Shows a box delimiting a potential hidden area by the TV overscan
   - Enabled - Crops the image to simulate the TV overscan effect
 - BrightScript App Localization - Submenu with all languages available for app localization
-- Web Application Installer - See [documentation](remote-access.md#web-application-installer)
-- External Control Protocol - See [documentation](remote-access.md#brightscript-remote-console)
+- Web Application Installer - See [documentation](remote-access.md#application-installer)
+- External Control Protocol - See [documentation](remote-access.md#ecp-external-control-protocol)
 - BrightScript Remote Console - See [documentation](remote-access.md#brightscript-remote-console)
+- BrightScript Debug Server - See [documentation](remote-access.md#debug-server)
 - Remote Screen - Streams the display to a browser on your network. See [documentation](remote-access.md#remote-screen)
+- Deploy to Peer Roku - Toggles if the apps are also deployed to the real Roku device configured in the Settings
+- Sync Control with Peer Roku - Toggles if the remote control commands are also sent to that device
 - Reset Device - Resets the simulator releasing any app from the memory, also reloading Developer Tools
 
 ### View Menu
 
-- Full Screen - Enter full screen mode. If you double click the display area it also toggles full screen mode
+- Full Screen - Enter full screen mode. If you double click the display area it also toggles full screen mode (except while a game has the [mouse captured](control-reference.md#mouse-controls))
 - Developer Tools - Open/Close the Developer Tools window (used to debug the Electron app and Javascript code).
 - Editor and Console - Opens the editor and console window for debugging the BrightScript app/code. Clicking on the error icons in the side bar, also opens it. (see details below)
 - Color Themes - Allows to select among the 3 available themes and the System theme</br>
@@ -60,6 +64,22 @@ This section will describe the options available on the application menu, please
 ## Settings Screen
 
 This screen allows the user to configure multiple features, including some not available on the menus. Most fields have tips below to explain the details of that particular configuration.
+
+| Section         | What you can configure                                                                                   |
+|-----------------|----------------------------------------------------------------------------------------------------------|
+| General         | Startup, debugging and window options, and the color theme                                               |
+| Code Editor     | Indentation, font size, and console log level and coloring                                               |
+| Services        | The [remote access services](remote-access.md), and the maximum package size                             |
+| Device          | Roku model, device and developer ids, registry by app and video auto-play                                |
+| Control         | Keyboard mapping of the remote control, and the [mouse controls](control-reference.md#mouse-controls)    |
+| Display         | Display mode, overscan, frame rate, statistics overlay and UI transitions                                |
+| Audio           | Simultaneous streams, volume, preferred language and mute                                                |
+| Localization    | Language, country, time zone and clock format                                                            |
+| Captioning      | Closed captions mode, language and style                                                                 |
+| Peer Roku       | The real Roku device that receives the apps and the remote control commands                              |
+| Deep Linking    | Input parameters sent when an app is executed                                                            |
+| External Volume | The zip file mounted as `ext1:/`                                                                         |
+| Customization   | Custom feature flags returned by `roDeviceInfo.hasFeature()`                                             |
 
 <p align="center">
 <img alt="Simulator Web and Desktop" src="images/app-settings.gif?raw=true"/>
