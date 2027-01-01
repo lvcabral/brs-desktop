@@ -69,6 +69,7 @@ const RECEIVE_CHANNELS = [
     "setHomeScreenMode",
     "restoreHomeScreen",
     "setRegistryByApp",
+    "setMouseCapture",
     "toggleStatusBar",
     "serverStatus",
     "copyScreenshot",
@@ -172,10 +173,45 @@ function matchesKey(event, keyCode) {
     return event.code === keyCode && !event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey;
 }
 
+// The browser can deliver the Esc keydown that ends a pointer lock after the lock is already gone.
+// Matches the window brs-engine uses to swallow that same Esc.
+const CAPTURE_ESCAPE_WINDOW_MS = 500;
+
+/**
+ * Decide what the preload does with a keydown before brs-engine sees it
+ * @param {object} event - The keyboard event
+ * @param {string} homeKeyCode - The converted code bound to the Home button
+ * @param {object} mouse - The mouse capture state
+ * @param {boolean} mouse.captured - True while the display has the mouse captured
+ * @param {number} mouse.releasedAgo - Milliseconds since the last capture ended
+ * @returns {string} - "paste" or "home" to run that action instead of the engine, "swallow" to drop
+ * the key, "shield" to let the engine have it but not the menu shortcuts, "pass" to leave it alone
+ */
+function getKeyAction(event, homeKeyCode, { captured, releasedAgo }) {
+    // The engine releases the mouse on this Esc and keeps it from the app, even if Esc is the Home key.
+    if (event.code === "Escape" && (captured || releasedAgo < CAPTURE_ESCAPE_WINDOW_MS)) {
+        return "pass";
+    }
+    const isHome = matchesKey(event, homeKeyCode);
+    const isChord = event.metaKey || event.ctrlKey;
+    if (captured) {
+        if (isHome) {
+            return "swallow";
+        }
+        // A game may use Ctrl along with WASD, which must not reach menu accelerators like Ctrl+W.
+        return isChord ? "shield" : "pass";
+    }
+    if (isChord && event.key === "v") {
+        return "paste";
+    }
+    return isHome ? "home" : "pass";
+}
+
 module.exports = {
     SEND_CHANNELS,
     RECEIVE_CHANNELS,
     convertSettingsKey,
     convertSettingsChar,
     matchesKey,
+    getKeyAction,
 };

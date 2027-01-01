@@ -12,6 +12,7 @@ import {
     convertSettingsKey,
     convertSettingsChar,
     matchesKey,
+    getKeyAction,
 } from "../../../src/app/preloadKeys";
 
 /**
@@ -39,7 +40,7 @@ describe("IPC channel whitelists", () => {
 
     it("holds the expected number of channels", () => {
         expect(SEND_CHANNELS).toHaveLength(30);
-        expect(RECEIVE_CHANNELS).toHaveLength(36);
+        expect(RECEIVE_CHANNELS).toHaveLength(37);
     });
 
     it("has no duplicates in either direction", () => {
@@ -186,5 +187,56 @@ describe("matchesKey", () => {
         expect(matchesKey(keyEvent("KeyA", { shiftKey: true, metaKey: true }), "Shift+KeyA")).toBe(false);
         // The named modifier on its own still matches.
         expect(matchesKey(keyEvent("KeyA", { shiftKey: true }), "Shift+KeyA")).toBe(true);
+    });
+});
+
+describe("getKeyAction", () => {
+    const FREE = { captured: false, releasedAgo: Infinity };
+    const CAPTURED = { captured: true, releasedAgo: Infinity };
+    const JUST_RELEASED = { captured: false, releasedAgo: 50 };
+
+    it.each(["ctrlKey", "metaKey"])("pastes on %s+V", (modifier) => {
+        expect(getKeyAction(keyEvent("KeyV", { key: "v", [modifier]: true }), "Home", FREE)).toBe("paste");
+    });
+
+    it("closes the app on the Home key", () => {
+        expect(getKeyAction(keyEvent("Home"), "Home", FREE)).toBe("home");
+        expect(getKeyAction(keyEvent("KeyH"), "KeyH", FREE)).toBe("home");
+    });
+
+    it("leaves every other key alone", () => {
+        expect(getKeyAction(keyEvent("KeyW", { key: "w" }), "Home", FREE)).toBe("pass");
+        expect(getKeyAction(keyEvent("KeyW", { key: "w", ctrlKey: true }), "Home", FREE)).toBe("pass");
+        expect(getKeyAction(keyEvent("Escape"), "Home", FREE)).toBe("pass");
+    });
+
+    describe("while the mouse is captured", () => {
+        it("drops the Home key instead of closing the app", () => {
+            expect(getKeyAction(keyEvent("Home"), "Home", CAPTURED)).toBe("swallow");
+        });
+
+        it.each(["KeyV", "KeyW", "KeyS"])("keeps the Ctrl/Cmd+%s chord from the desktop shortcuts", (code) => {
+            const key = code.at(-1).toLowerCase();
+            expect(getKeyAction(keyEvent(code, { key, ctrlKey: true }), "Home", CAPTURED)).toBe("shield");
+            expect(getKeyAction(keyEvent(code, { key, metaKey: true }), "Home", CAPTURED)).toBe("shield");
+        });
+
+        it("lets plain keys reach the game", () => {
+            expect(getKeyAction(keyEvent("KeyW", { key: "w" }), "Home", CAPTURED)).toBe("pass");
+        });
+    });
+
+    describe("Esc bound to the Home button", () => {
+        it("reaches the engine while captured, so it releases the mouse", () => {
+            expect(getKeyAction(keyEvent("Escape"), "Escape", CAPTURED)).toBe("pass");
+        });
+
+        it("does not close the app when it arrives just after the release", () => {
+            expect(getKeyAction(keyEvent("Escape"), "Escape", JUST_RELEASED)).toBe("pass");
+        });
+
+        it("closes the app again afterwards", () => {
+            expect(getKeyAction(keyEvent("Escape"), "Escape", FREE)).toBe("home");
+        });
     });
 });

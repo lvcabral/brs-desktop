@@ -247,6 +247,9 @@ Silently dropped messages with a `console.warn` about an "invalid channel" mean 
 `preload.js` also intercepts keyboard events in the **capture phase** (Cmd/Ctrl+V paste, the Home key
 mapped to "close app") specifically to beat `brs-engine`'s bubbling-phase handlers. That ordering is
 intentional — see `matchesKey`/`convertSettingsKey`, which mirror the key-name conversion in `settings.js`.
+`getKeyAction()` decides what each keydown does. While `brs-engine` has the mouse captured (pointer lock on
+`#display`, enabled by `remote.mouseCapture`) it drops Home, keeps Ctrl/Cmd chords from the menu accelerators with
+`preventDefault()` but still lets the engine see them, and always leaves Esc to the engine, which releases the mouse.
 
 ### Network services (`src/server/`, all in the main process)
 

@@ -160,6 +160,11 @@ async function main() {
             redrawEvent(data);
         } else if (event === "control") {
             api.send("keySent", data);
+        } else if (event === "mouseCapture") {
+            if (data) {
+                // This click captured the mouse, so it needs no warning
+                cancelClickToast();
+            }
         } else if (event === "captionMode") {
             api.send("setCaptionMode", data);
             showToast(`Caption mode changed to: ${data}`);
@@ -199,6 +204,7 @@ async function main() {
         debugToConsole: false,
         showStats: false,
         customKeys: customKeys,
+        enableMouse: initialSettings?.remote?.mouseCapture?.includes("enabled") ?? false,
     });
 
     // Send deviceData via IPC, falling back to Map-aware JSON if structured clone still fails.
@@ -519,6 +525,9 @@ api.receive("restoreHomeScreen", startHomeApp);
 api.receive("setRegistryByApp", function (enabled) {
     registryByApp = enabled;
 });
+api.receive("setMouseCapture", function (enabled) {
+    brs.setControlMode({ mouse: enabled });
+});
 
 // Window Resize Event
 globalThis.onresize = function () {
@@ -562,24 +571,31 @@ globalThis.addEventListener(
 
 // Toggle Full Screen when Double Click
 let clickTimeout = null;
-display.ondblclick = function () {
-    // Clear the click timeout to prevent the toast from showing
+function cancelClickToast() {
     if (clickTimeout) {
         clearTimeout(clickTimeout);
         clickTimeout = null;
+    }
+}
+display.ondblclick = function () {
+    cancelClickToast();
+    // While the mouse is captured the clicks belong to the game
+    if (brs.isMouseCaptured()) {
+        return;
     }
     api.toggleFullScreen();
 };
 // Warn user to use keyboard
 display.onclick = function () {
+    if (brs.isMouseCaptured()) {
+        return;
+    }
     const settings = api.getPreferences();
     const options = settings?.simulator?.options ?? [];
     const displayToast = !options.includes("disableClickToast");
     if (currentApp.running && displayToast) {
         // Delay the toast to allow double-click to cancel it
-        if (clickTimeout) {
-            clearTimeout(clickTimeout);
-        }
+        cancelClickToast();
         clickTimeout = setTimeout(() => {
             showToast(
                 "Use the keyboard or a gamepad to interact with the app. Double click toggles full screen. Click here to disable this warning.",

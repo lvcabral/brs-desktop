@@ -8,7 +8,7 @@
 const { contextBridge, ipcRenderer, shell } = require("electron");
 const { getCurrentWebContents, getGlobal } = require("@electron/remote");
 const customTitlebar = require("custom-electron-titlebar");
-const { SEND_CHANNELS, RECEIVE_CHANNELS, convertSettingsKey, matchesKey } = require("./preloadKeys");
+const { SEND_CHANNELS, RECEIVE_CHANNELS, convertSettingsKey, getKeyAction } = require("./preloadKeys");
 const Mousetrap = require("mousetrap");
 const path = require("node:path");
 const isMacOS = process.platform === "darwin";
@@ -17,39 +17,56 @@ let onPreferencesUpdatedHandler = () => {};
 let titleBar;
 let titleBarConfig;
 
+// True while brs-engine has the mouse locked to the simulator display
+function isMouseCaptured() {
+    return document.pointerLockElement?.id === "display";
+}
+
 globalThis.addEventListener("DOMContentLoaded", () => {
     // Detect Clipboard Copy to create Screenshot
     Mousetrap.bind(isMacOS ? "command+c" : "ctrl+c", function () {
+        if (isMouseCaptured()) {
+            return;
+        }
         getCurrentWebContents().send("copyScreenshot");
         return false;
     });
     // Only apply keyboard interceptions in the main simulator window (which has the #display canvas)
     if (document.getElementById("display")) {
-        // Intercept Cmd+V / Ctrl+V in capture phase to prevent "v" from reaching brs-engine
+        let homeKeyCode = convertSettingsKey(ipcRenderer.sendSync("getPreferences")?.remote?.keyHome ?? "Home");
+        let mouseCaptured = false;
+        let mouseReleasedAt = -Infinity;
+        document.addEventListener("pointerlockchange", () => {
+            const captured = isMouseCaptured();
+            if (mouseCaptured && !captured) {
+                mouseReleasedAt = performance.now();
+            }
+            mouseCaptured = captured;
+        });
+        // Intercept Cmd+V / Ctrl+V (paste) and the Home remote key (acts as "Close App"), and keep
+        // both, along with the menu shortcuts, from firing while a game has the mouse captured
         document.addEventListener(
             "keydown",
             function (e) {
-                if ((e.metaKey || e.ctrlKey) && e.key === "v") {
-                    e.preventDefault();
-                    e.stopImmediatePropagation();
+                const action = getKeyAction(e, homeKeyCode, {
+                    captured: isMouseCaptured(),
+                    releasedAgo: performance.now() - mouseReleasedAt,
+                });
+                if (action === "pass") {
+                    return;
+                }
+                e.preventDefault();
+                if (action === "shield") {
+                    return;
+                }
+                e.stopImmediatePropagation();
+                if (action === "paste") {
                     const { clipboard } = require("electron");
                     const text = clipboard.readText();
                     if (text && text.length > 0) {
                         getCurrentWebContents().send("pasteText", text);
                     }
-                }
-            },
-            true
-        ); // capture phase fires before brs-engine's bubbling-phase handler
-
-        // Intercept the Home remote key to act as "Close App"
-        let homeKeyCode = convertSettingsKey(ipcRenderer.sendSync("getPreferences")?.remote?.keyHome ?? "Home");
-        document.addEventListener(
-            "keydown",
-            function (e) {
-                if (matchesKey(e, homeKeyCode)) {
-                    e.preventDefault();
-                    e.stopImmediatePropagation();
+                } else if (action === "home") {
                     getCurrentWebContents().send("closeChannel", "EXIT_USER_NAV");
                 }
             },
