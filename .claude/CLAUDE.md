@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Project
 
 `brs-desktop` is an Electron desktop wrapper around the **`brs-engine`** npm package (the BrightScript
-simulation engine) plus **`brs-scenegraph`** (SceneGraph XML extension, alpha). Its job is to turn the
+simulation engine) plus **`brs-scenegraph`** (SceneGraph XML extension, beta). Its job is to turn the
 engine into a full Roku *device* simulator: network services (ECP/SSDP, web installer, telnet debugger),
 device settings/persistence, menus, and an integrated Monaco-based code editor + console.
 

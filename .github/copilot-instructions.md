@@ -35,12 +35,13 @@ This is an Electron-based desktop application that simulates Roku devices for Br
 - **BRS Engine Interface**: Global `brs` object initialization and event subscription
 - **Device Simulation UI**: Display management, stats overlay, theme handling
 - **App Lifecycle Events**: Handles loaded/started/closed/error events from engine
-- **Input Management**: Keyboard/gamepad mapping, custom key bindings
+- **Input Management**: Keyboard/gamepad mapping, custom key bindings, opt-in mouse capture (`remote.mouseCapture`, requires `brs-engine` >= 2.7.4)
 - **IPC Communication**: Main ↔ Renderer messaging via preload bridge
 - **Debug Integration**: Micro debugger support, console redirection
 
 #### Renderer Process Modules (`src/app/`)
 - **`preload.js`**: Secure contextBridge API for main ↔ renderer communication
+- **`preloadKeys.js`**: IPC channel whitelists, settings key conversion, and the decision on each keydown (`getKeyAction()`), including while the mouse is captured
 - **`statusbar.js`**: Bottom status bar (file info, services, resolution, audio)
 - **`editor.js`**: Monaco-based BrightScript code editor window, with integrated web terminal
 - **`brightscript.js`**: BrightScript Monaco language definition (Monarch tokens, language config, themes)
@@ -160,6 +161,7 @@ ipcMain.on("eventName", (event, data) => { /* handler */ });
 - **Service Status Display**: Real-time indicators for ECP, Telnet, Web Installer and Remote Screen services
 - **File Information**: Currently loaded app name, version, resolution display
 - **Error/Warning Counters**: Console message categorization and count display
+- **Mouse Capture**: Shown while a game has the mouse captured; a toast replaces it when the bar is hidden
 - **Audio Status**: Volume level, mute state, audio language indicators
 - **Network Info**: Local IP, device model, locale information
 - **Clickable Links**: Direct access to ECP endpoints, web installer, console

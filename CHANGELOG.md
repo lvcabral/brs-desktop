@@ -2,6 +2,56 @@
 
 All notable changes to this project will be documented in this file.
 
+<a name="v2.7.1"></a>
+
+## [v2.7.1 - Mouse Controls for Games and a Faster Engine](https://github.com/lvcabral/brs-desktop/releases/tag/v2.7.1) - 01 Jan 2027
+
+This release bumps `brs-engine` to v2.7.4 and `brs-scenegraph` to v0.7.4, and adds **mouse controls for games**, an
+experimental, simulator only feature. Turn on **Capture the Mouse on Display Click** in **Settings > Control**, and
+games with `mouse_controls=1` in the `manifest` can use the mouse to look around while the player moves with `WASD`.
+Click the display to capture the mouse and press `Esc` to release it. To try it, download the **Orb Hunt** demo game
+(`orb-hunt.zip`) from the release assets, and see [Mouse Controls](docs/control-reference.md#mouse-controls) for the
+details. In the **core engine**, variable reads, function calls and object creation do much less work and allocate less
+memory. In **SceneGraph**, field values, labels and `ZoomRowList` are closer to a Roku device, and two memory leaks are
+fixed. On the simulator side, the package size limit, fixed at 7 MB until now, can be changed in the settings, and the
+home screen comes back when a package over the limit is refused.
+
+**Apps may notice** these engine changes, all made to match a real device: `setField` returns `false` on a type
+mismatch, `append` no longer overwrites existing fields, `insertChild` places a child that is already in the parent at
+the given index, and some labels can measure larger.
+
+See the **BrightScript Simulation Engine** [v2.7.4](https://github.com/lvcabral/brs-engine/releases/tag/v2.7.4) release notes for all the language and framework features and improvements.
+
+### New Features
+
+- Added mouse capture for games with `mouse_controls=1` in the `manifest`, turned on by the "Capture the Mouse on Display Click" control setting, by [@lvcabral](https://github.com/lvcabral) in [#380](https://github.com/lvcabral/brs-desktop/pull/380)
+- Added a "Max Package Size (MB)" setting to the Application Installer, replacing the fixed 7 MB limit for every app loaded, by [@markwpearce](https://github.com/markwpearce) in [#371](https://github.com/lvcabral/brs-desktop/pull/371) and [@lvcabral](https://github.com/lvcabral) in [#376](https://github.com/lvcabral/brs-desktop/pull/376)
+
+### Bug Fixes
+
+- Fixed the black screen left when an app picked on the home screen was refused for being over the package size limit by [@lvcabral](https://github.com/lvcabral) in [#378](https://github.com/lvcabral/brs-desktop/pull/378)
+- Removed the vertical scrollbar from the Open from URL dialog by [@lvcabral](https://github.com/lvcabral) in [#379](https://github.com/lvcabral/brs-desktop/pull/379)
+
+### Maintenance
+
+- Cleared every `npm audit` finding and removed `html-webpack-plugin` by [@lvcabral](https://github.com/lvcabral) in [#377](https://github.com/lvcabral/brs-desktop/pull/377)
+- Reviewed the documentation: added the missing menu options and settings sections, and fixed broken links and outdated instructions, by [@lvcabral](https://github.com/lvcabral)
+
+### Dependency Bumps
+
+- Bump `brs-engine` from 2.7.3 to 2.7.4 by [@lvcabral](https://github.com/lvcabral) in [#377](https://github.com/lvcabral/brs-desktop/pull/377)
+- Bump `brs-scenegraph` from 0.7.3 to 0.7.4 by [@lvcabral](https://github.com/lvcabral) in [#377](https://github.com/lvcabral/brs-desktop/pull/377)
+- Bump `electron-builder` from 26.15.3 to 26.18.1 by [@lvcabral](https://github.com/lvcabral) in [#377](https://github.com/lvcabral/brs-desktop/pull/377)
+- Bump `ws` from 7.5.13 to 7.5.16 by [@dependabot](https://github.com/dependabot) in [#373](https://github.com/lvcabral/brs-desktop/pull/373) and [@lvcabral](https://github.com/lvcabral) in [#377](https://github.com/lvcabral/brs-desktop/pull/377)
+- Bump `terser` from 5.49.0 to 5.51.4 by [@dependabot](https://github.com/dependabot) in [#372](https://github.com/lvcabral/brs-desktop/pull/372)
+- Bump `cross-spawn` from 7.0.6 to 7.1.2 by [@dependabot](https://github.com/dependabot) in [#370](https://github.com/lvcabral/brs-desktop/pull/370)
+
+### New Contributors
+
+- [@markwpearce](https://github.com/markwpearce) made their first contribution in [#371](https://github.com/lvcabral/brs-desktop/pull/371) - welcome to the project!
+
+Full Changelog: [v2.7.1]
+
 <a name="v2.7.0"></a>
 
 ## [v2.7.0 - Engine Upgrade: UI Transitions, Background Worker and Device-faithful Layout](https://github.com/lvcabral/brs-desktop/releases/tag/v2.7.0) - 29 Nov 2026
@@ -1010,6 +1060,7 @@ Binaries are published at the engine library repository: <https://github.com/lvc
 
 [Changes][v0.5.0-app]
 
+[v2.7.1]: https://github.com/lvcabral/brs-desktop/compare/v2.7.0...v2.7.1
 [v2.7.0]: https://github.com/lvcabral/brs-desktop/compare/v2.6.2...v2.7.0
 [v2.6.2]: https://github.com/lvcabral/brs-desktop/compare/v2.6.1...v2.6.2
 [v2.6.1]: https://github.com/lvcabral/brs-desktop/compare/v2.6.0...v2.6.1

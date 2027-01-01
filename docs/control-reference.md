@@ -1,6 +1,6 @@
 # Keyboard and Game Pad Control Reference
 
-The simulator supports by default the following mapping of the keyboard and game pads to Roku remote control:
+The simulator supports by default the following mapping of the keyboard and game pads to Roku remote control. Games can also use the mouse, see [Mouse Controls](#mouse-controls) below.
 
 | Keyboard    | Game Pad   | Roku Control | Description                                                           |
 |-------------|------------|--------------|-----------------------------------------------------------------------|
@@ -35,5 +35,25 @@ Games can also use the mouse, for example to look around while moving with `WASD
 3. Click the display to capture the mouse, and press `Esc` to release it. It's also released when the simulator loses the focus or the app ends.
 
 While the mouse is captured, the status bar shows how to release it, and the Home key, paste, double click for full screen and the menu shortcuts that use `Ctrl`, `Alt` or `Cmd` are disabled, so they don't interfere with the game.
+
+### Try It with Orb Hunt
+
+**Orb Hunt** is a small first-person demo game: find and shoot the 8 orbs as fast as you can. With the setting above enabled:
+
+1. Download [orb-hunt.zip](https://github.com/lvcabral/brs-desktop/releases/download/v2.7.1/orb-hunt.zip) from the [v2.7.1 release](https://github.com/lvcabral/brs-desktop/releases/tag/v2.7.1).
+2. Open it with **File > Open App Package**, then click the display.
+
+| Input         | Action                                                 |
+|---------------|--------------------------------------------------------|
+| Mouse         | Look around                                            |
+| W, A, S and D | Move                                                   |
+| Left click    | Shoot                                                  |
+| Wheel         | Change the mouse sensitivity                           |
+| R             | Start a new game                                       |
+| Esc           | Release the mouse, press it again to close the game    |
+
+Without the mouse, use the arrow keys to turn and move, and `Enter` to shoot. The source code is inside the zip file, as an example of how to read the mouse.
+
+### Use the Mouse in Your App
 
 To learn how to read the mouse in your app, check the [engine documentation](https://github.com/lvcabral/brs-engine/blob/master/docs/remote-control.md#mouse-controls).
