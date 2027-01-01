@@ -8,7 +8,13 @@
 const { contextBridge, ipcRenderer, shell } = require("electron");
 const { getCurrentWebContents, getGlobal } = require("@electron/remote");
 const customTitlebar = require("custom-electron-titlebar");
-const { SEND_CHANNELS, RECEIVE_CHANNELS, convertSettingsKey, getKeyAction } = require("./preloadKeys");
+const {
+    SEND_CHANNELS,
+    RECEIVE_CHANNELS,
+    convertSettingsKey,
+    createEscapeTracker,
+    getKeyAction,
+} = require("./preloadKeys");
 const Mousetrap = require("mousetrap");
 const path = require("node:path");
 const isMacOS = process.platform === "darwin";
@@ -34,24 +40,18 @@ globalThis.addEventListener("DOMContentLoaded", () => {
     // Only apply keyboard interceptions in the main simulator window (which has the #display canvas)
     if (document.getElementById("display")) {
         let homeKeyCode = convertSettingsKey(ipcRenderer.sendSync("getPreferences")?.remote?.keyHome ?? "Home");
-        let mouseCaptured = false;
-        let mouseReleasedAt = -Infinity;
+        const escapeTracker = createEscapeTracker();
         document.addEventListener("pointerlockchange", () => {
-            const captured = isMouseCaptured();
-            if (mouseCaptured && !captured) {
-                mouseReleasedAt = performance.now();
-            }
-            mouseCaptured = captured;
+            escapeTracker.captureChanged(isMouseCaptured(), performance.now());
         });
         // Intercept Cmd+V / Ctrl+V (paste) and the Home remote key (acts as "Close App"), and keep
         // both, along with the menu shortcuts, from firing while a game has the mouse captured
         document.addEventListener(
             "keydown",
             function (e) {
-                const action = getKeyAction(e, homeKeyCode, {
-                    captured: isMouseCaptured(),
-                    releasedAgo: performance.now() - mouseReleasedAt,
-                });
+                const captured = isMouseCaptured();
+                const releaseEscape = escapeTracker.isReleaseEscape(e, captured, performance.now());
+                const action = getKeyAction(e, homeKeyCode, { captured, releaseEscape, isMacOS });
                 if (action === "pass") {
                     return;
                 }

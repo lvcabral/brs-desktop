@@ -34,6 +34,6 @@ Games can also use the mouse, for example to look around while moving with `WASD
 2. Run an app that has `mouse_controls=1` in its `manifest`. Other apps never capture the mouse.
 3. Click the display to capture the mouse, and press `Esc` to release it. It's also released when the simulator loses the focus or the app ends.
 
-While the mouse is captured, the status bar shows how to release it, and the Home key, paste, double click for full screen and the menu shortcuts that use `Ctrl` or `Cmd` are disabled, so they don't interfere with the game.
+While the mouse is captured, the status bar shows how to release it, and the Home key, paste, double click for full screen and the menu shortcuts that use `Ctrl`, `Alt` or `Cmd` are disabled, so they don't interfere with the game.
 
 To learn how to read the mouse in your app, check the [engine documentation](https://github.com/lvcabral/brs-engine/blob/master/docs/remote-control.md#mouse-controls).
