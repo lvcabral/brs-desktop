@@ -99,13 +99,13 @@ export function getSettings(window) {
             simulator: {
                 options: ["statusBar", "debugOnCrash"],
                 theme: "purple",
-                maxPackageSize: MAX_PACKAGE_SIZE_MB,
                 skippedUpdateVersion: "",
             },
             services: {
                 installer: isLinux ? [] : ["enabled"],
                 webPort: WEB_INSTALLER_PORT,
                 password: DEFAULT_USRPWD,
+                maxPackageSize: MAX_PACKAGE_SIZE_MB,
                 ecp: ["enabled"],
                 telnet: ["enabled"],
                 debug: ["enabled"],
@@ -282,18 +282,8 @@ export function getSettings(window) {
                                             label: "Disable Check for Updates on Startup",
                                             value: "disableCheckForUpdates",
                                         },
-                                        {
-                                            label: "Disable the Package Size Limit (allow apps larger than a Roku accepts)",
-                                            value: "disablePackageSizeLimit",
-                                        },
                                     ],
                                     help: "Configure your preferences for the Simulator window and debugging tools",
-                                },
-                                {
-                                    label: `Maximum Package Size in MB (default: ${MAX_PACKAGE_SIZE_MB})`,
-                                    key: "maxPackageSize",
-                                    type: "number",
-                                    help: "Packages larger than this are refused, as on a Roku device, unless the limit is disabled above",
                                 },
                                 {
                                     label: "Simulator UI Theme",
@@ -453,17 +443,20 @@ export function getSettings(window) {
                                     label: "Port (default: 80)",
                                     key: "webPort",
                                     type: "number",
+                                    style: { width: "22%" },
                                 },
                                 {
                                     label: "Password (default: rokudev)",
                                     key: "password",
                                     type: "text",
                                     inputType: "password",
+                                    style: { width: "36%" },
                                 },
                                 {
-                                    key: "placeholder1",
-                                    type: "message",
-                                    style: { width: "20%" },
+                                    label: `Max Package Size (MB)`,
+                                    key: "maxPackageSize",
+                                    type: "number",
+                                    style: { width: "32%" },
                                 },
                                 {
                                     label: "External Control Protocol (ECP)",
@@ -1486,14 +1479,11 @@ export function getSimulatorOption(key) {
 /**
  * The largest package, in MB, that the simulator will run
  * @returns {number} - The configured limit, the Roku default when the setting is missing or not a
- * positive number, or Infinity when `disablePackageSizeLimit` is set
+ * positive number
  */
 export function getMaxPackageSizeMB() {
-    if (getSimulatorOption("disablePackageSizeLimit")) {
-        return Infinity;
-    }
     // A number field can come back as a string, and a cleared field as "" (which Number() reads as 0).
-    const maxSize = Number(settings.value("simulator.maxPackageSize"));
+    const maxSize = Number(settings.value("services.maxPackageSize"));
     return Number.isFinite(maxSize) && maxSize > 0 ? maxSize : MAX_PACKAGE_SIZE_MB;
 }
 

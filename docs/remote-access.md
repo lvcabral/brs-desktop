@@ -23,6 +23,8 @@ The **Development Application Installer**  by default listens to the _TCP_ port 
 
 The **Installer** default user and password are both `rokudev`, besides the [Settings Screen](docs/how-to-use.md#settings-screen), the password can also be changed (and saved) by using the command line `--pwd=<newpwd>`.
 
+Like a Roku device, the simulator refuses packages larger than 7MB. To run bigger apps, increase **Max. MB** under **Application Installer (Web)** in the **Services** section of the [Settings Screen](how-to-use.md#settings-screen). The limit applies to every app loaded in the simulator, not only the ones sent through the **Installer**.
+
 > [!IMPORTANT]
 >
 > On Linux systems, due to OS restrictions, the Installer service can not be started on port 80, so the service is disabled by default.
