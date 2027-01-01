@@ -160,11 +160,6 @@ async function main() {
             redrawEvent(data);
         } else if (event === "control") {
             api.send("keySent", data);
-        } else if (event === "mouseCapture") {
-            if (data) {
-                // This click captured the mouse, so it needs no warning
-                cancelClickToast();
-            }
         } else if (event === "captionMode") {
             api.send("setCaptionMode", data);
             showToast(`Caption mode changed to: ${data}`);
@@ -597,6 +592,11 @@ display.onclick = function () {
         // Delay the toast to allow double-click to cancel it
         cancelClickToast();
         clickTimeout = setTimeout(() => {
+            clickTimeout = null;
+            // This click captured the mouse, so it needs no warning
+            if (brs.isMouseCaptured()) {
+                return;
+            }
             showToast(
                 "Use the keyboard or a gamepad to interact with the app. Double click toggles full screen. Click here to disable this warning.",
                 7000,
@@ -610,7 +610,6 @@ display.onclick = function () {
                     }
                 }
             );
-            clickTimeout = null;
         }, 250); // 250ms delay to detect double-click
     }
 };

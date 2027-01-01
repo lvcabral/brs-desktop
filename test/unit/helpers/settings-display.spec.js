@@ -7,6 +7,7 @@
  *--------------------------------------------------------------------------------------------*/
 import { describe, it, expect, beforeEach } from "vitest";
 import { createFakeWindow, __registerWindow } from "../../mocks/electron.js";
+import { disableNetworkServices } from "../../helpers/networkServices.js";
 import { getSettings } from "../../../src/helpers/settings";
 
 describe("UI Transitions display setting", () => {
@@ -29,10 +30,7 @@ describe("UI Transitions display setting", () => {
     });
 
     it("pushes the disabled flag to the device info and the renderer on save", () => {
-        // A save also drives every network service; keep them off so no socket is bound here.
-        for (const service of ["installer", "ecp", "telnet", "debug", "screen"]) {
-            settings.value(`services.${service}`, []);
-        }
+        disableNetworkServices(settings);
         settings.value("display.options", ["disableUiTransitions"]);
         settings.emit("save", settings.preferences);
         expect(globalThis.sharedObject.deviceInfo.uiTransitions).toBe(false);

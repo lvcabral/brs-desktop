@@ -7,6 +7,7 @@
  *--------------------------------------------------------------------------------------------*/
 import { describe, it, expect, beforeEach } from "vitest";
 import { createFakeWindow, __registerWindow } from "../../mocks/electron.js";
+import { disableNetworkServices } from "../../helpers/networkServices.js";
 import { getSettings } from "../../../src/helpers/settings";
 
 describe("mouse capture setting", () => {
@@ -17,10 +18,7 @@ describe("mouse capture setting", () => {
         // One window for the whole file: the settings singleton's save listener keeps the first one.
         win = __registerWindow(win ?? createFakeWindow(1));
         settings = getSettings(win);
-        // A save also drives every network service; keep them off so no socket is bound here.
-        for (const service of ["installer", "ecp", "telnet", "debug", "screen"]) {
-            settings.value(`services.${service}`, []);
-        }
+        disableNetworkServices(settings);
     });
 
     it("is off by default and has a checkbox in the Control section", () => {

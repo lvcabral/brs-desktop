@@ -172,7 +172,7 @@ export function setAudioStatus(mute) {
 // Show on the Status Bar that the mouse is captured, or in a Toast when the bar is hidden
 function setMouseStatus(captured) {
     statusMouse.style.display = captured ? "" : "none";
-    if (captured && (api.isFullScreen() || !api.isStatusEnabled())) {
+    if (captured && statusBar.style.visibility === "hidden") {
         showToast("Mouse captured, press Esc to release it");
     }
 }
