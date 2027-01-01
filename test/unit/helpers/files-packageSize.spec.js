@@ -19,10 +19,7 @@ import { MAX_PACKAGE_SIZE_MB } from "../../../src/constants";
  * real Roku's sideload cap. Every package source (file dialog, drag-and-drop, web installer upload,
  * ECP/URL launch) ends up there, so this is the single place the limit applies.
  *
- * The limit is configurable (`simulator.maxPackageSize`) and can be switched off with the
- * `disablePackageSizeLimit` option. That option is phrased negatively for the same reason as
- * `disableFocusOnLaunch`: @lvcabral/electron-preferences merges a persisted section over the
- * defaults key by key, so a default-on checkbox id would never reach an existing brs-settings.json.
+ * The limit is configurable (`services.maxPackageSize`), next to the web installer's other settings.
  */
 
 const MB = 1024 * 1024;
@@ -40,8 +37,7 @@ let settings;
 
 beforeEach(() => {
     settings = getSettings(__registerWindow(createFakeWindow(1)));
-    setSimulatorOption("disablePackageSizeLimit", false);
-    settings.value("simulator.maxPackageSize", MAX_PACKAGE_SIZE_MB);
+    settings.value("services.maxPackageSize", MAX_PACKAGE_SIZE_MB);
     // See files-focus.spec.js: the home-screen fallback recurses forever under vite-node.
     setSimulatorOption("disableHomeScreen", true);
     setSimulatorOption("disableFocusOnLaunch", true);
@@ -70,7 +66,7 @@ describe("package size limit", () => {
     });
 
     it("uses the configured maximum size", () => {
-        settings.value("simulator.maxPackageSize", 10);
+        settings.value("services.maxPackageSize", 10);
         const window = __registerWindow(createFakeWindow(1));
 
         loadFile([bigZip]);
@@ -79,7 +75,7 @@ describe("package size limit", () => {
     });
 
     it("applies a configured limit smaller than the default", () => {
-        settings.value("simulator.maxPackageSize", 4);
+        settings.value("services.maxPackageSize", 4);
         const window = __registerWindow(createFakeWindow(1));
 
         loadFile([bigZip]);
@@ -87,53 +83,33 @@ describe("package size limit", () => {
         expect(window.sentOn("executeFile")).toHaveLength(0);
         expect(consoleErrors(window)).toContain("Package size (8.00MB) exceeds the maximum limit of 4MB");
     });
-
-    it("runs any package size when disablePackageSizeLimit is set", () => {
-        setSimulatorOption("disablePackageSizeLimit", true);
-        const window = __registerWindow(createFakeWindow(1));
-
-        loadFile([bigZip]);
-
-        expect(window.sentOn("executeFile")).toHaveLength(1);
-    });
 });
 
 describe("getMaxPackageSizeMB", () => {
     it("returns the default when nothing is configured", () => {
-        settings.value("simulator.maxPackageSize", undefined);
+        settings.value("services.maxPackageSize", undefined);
         expect(getMaxPackageSizeMB()).toBe(MAX_PACKAGE_SIZE_MB);
     });
 
     it("accepts the numeric string a settings form field may store", () => {
-        settings.value("simulator.maxPackageSize", "12.5");
+        settings.value("services.maxPackageSize", "12.5");
         expect(getMaxPackageSizeMB()).toBe(12.5);
     });
 
     it.each([0, -3, "abc", ""])("falls back to the default for the invalid value %j", (value) => {
-        settings.value("simulator.maxPackageSize", value);
+        settings.value("services.maxPackageSize", value);
         expect(getMaxPackageSizeMB()).toBe(MAX_PACKAGE_SIZE_MB);
-    });
-
-    it("returns Infinity when the limit is disabled", () => {
-        setSimulatorOption("disablePackageSizeLimit", true);
-        expect(getMaxPackageSizeMB()).toBe(Infinity);
     });
 });
 
 describe("package size preferences", () => {
-    function simulatorFields() {
-        return settings.getSectionByName("simulator").form.groups.flatMap((group) => group.fields);
-    }
-
-    it("offers disablePackageSizeLimit as a General checkbox option, off by default", () => {
-        const options = simulatorFields().find((field) => field.key === "options" && field.type === "checkbox");
-        expect(options.options.map((option) => option.value)).toContain("disablePackageSizeLimit");
-        expect(settings.defaults.simulator.options).not.toContain("disablePackageSizeLimit");
-    });
-
-    it("offers maxPackageSize as a number field defaulting to the Roku limit", () => {
-        const field = simulatorFields().find((f) => f.key === "maxPackageSize");
-        expect(field.type).toBe("number");
-        expect(settings.defaults.simulator.maxPackageSize).toBe(MAX_PACKAGE_SIZE_MB);
+    it("offers maxPackageSize with the web installer fields, defaulting to the Roku limit", () => {
+        const fields = settings.getSectionByName("services").form.groups.flatMap((group) => group.fields);
+        const keys = fields.map((field) => field.key);
+        const index = keys.indexOf("maxPackageSize");
+        expect(index).toBeGreaterThan(keys.indexOf("installer"));
+        expect(index).toBeLessThan(keys.indexOf("ecp"));
+        expect(fields[index].type).toBe("number");
+        expect(settings.defaults.services.maxPackageSize).toBe(MAX_PACKAGE_SIZE_MB);
     });
 });
