@@ -139,6 +139,7 @@ export function getSettings(window) {
                 keyRev: "PageUp",
                 keyFwd: "PageDown",
                 keyMute: "F10",
+                mouseCapture: [],
             },
             audio: {
                 maxSimulStreams: globalThis.sharedObject.deviceInfo.maxSimulStreams,
@@ -668,6 +669,22 @@ export function getSettings(window) {
                                 },
                             ],
                         },
+                        {
+                            label: "Mouse",
+                            fields: [
+                                {
+                                    key: "mouseCapture",
+                                    type: "checkbox",
+                                    options: [
+                                        {
+                                            label: "Capture the Mouse on Display Click",
+                                            value: "enabled",
+                                        },
+                                    ],
+                                    help: "Lets games with `mouse_controls=1` in the manifest use the mouse. Click the display to capture it and press Esc to release it. Simulator only, Roku devices have no mouse support.",
+                                },
+                            ],
+                        },
                     ],
                 },
             },
@@ -1186,6 +1203,8 @@ export function getSettings(window) {
         window.webContents.send("setRegistryByApp", preferences.device.registryByApp.includes("enabled"));
         saveDisplaySettings(window);
         setRemoteKeys(settings.defaults.remote, preferences.remote);
+        // Not deviceInfo, like registryByApp above: it is a control mode of the engine's host page
+        window.webContents.send("setMouseCapture", preferences.remote.mouseCapture?.includes("enabled") ?? false);
         if (preferences.audio) {
             setDeviceInfo("audio", "maxSimulStreams", true);
             setDeviceInfo("audio", "audioVolume", true);

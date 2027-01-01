@@ -55,6 +55,7 @@ exports[`IPC channel whitelists > matches their snapshots 2`] = `
   "setHomeScreenMode",
   "restoreHomeScreen",
   "setRegistryByApp",
+  "setMouseCapture",
   "toggleStatusBar",
   "serverStatus",
   "copyScreenshot",

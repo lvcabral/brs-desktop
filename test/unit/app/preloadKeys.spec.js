@@ -5,13 +5,15 @@
  *
  *  Licensed under the MIT License. See LICENSE in the repository root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import {
     SEND_CHANNELS,
     RECEIVE_CHANNELS,
     convertSettingsKey,
     convertSettingsChar,
     matchesKey,
+    createEscapeTracker,
+    getKeyAction,
 } from "../../../src/app/preloadKeys";
 
 /**
@@ -39,7 +41,7 @@ describe("IPC channel whitelists", () => {
 
     it("holds the expected number of channels", () => {
         expect(SEND_CHANNELS).toHaveLength(30);
-        expect(RECEIVE_CHANNELS).toHaveLength(36);
+        expect(RECEIVE_CHANNELS).toHaveLength(37);
     });
 
     it("has no duplicates in either direction", () => {
@@ -186,5 +188,95 @@ describe("matchesKey", () => {
         expect(matchesKey(keyEvent("KeyA", { shiftKey: true, metaKey: true }), "Shift+KeyA")).toBe(false);
         // The named modifier on its own still matches.
         expect(matchesKey(keyEvent("KeyA", { shiftKey: true }), "Shift+KeyA")).toBe(true);
+    });
+});
+
+describe("getKeyAction", () => {
+    const FREE = { captured: false, releaseEscape: false, isMacOS: false };
+    const CAPTURED = { ...FREE, captured: true };
+    const CAPTURED_MAC = { ...CAPTURED, isMacOS: true };
+
+    it.each(["ctrlKey", "metaKey"])("pastes on %s+V", (modifier) => {
+        expect(getKeyAction(keyEvent("KeyV", { key: "v", [modifier]: true }), "Home", FREE)).toBe("paste");
+    });
+
+    it("closes the app on the Home key", () => {
+        expect(getKeyAction(keyEvent("Home"), "Home", FREE)).toBe("home");
+        expect(getKeyAction(keyEvent("KeyH"), "KeyH", FREE)).toBe("home");
+        expect(getKeyAction(keyEvent("Escape"), "Escape", FREE)).toBe("home");
+    });
+
+    it("leaves every other key alone", () => {
+        expect(getKeyAction(keyEvent("KeyW", { key: "w" }), "Home", FREE)).toBe("pass");
+        expect(getKeyAction(keyEvent("KeyW", { key: "w", ctrlKey: true }), "Home", FREE)).toBe("pass");
+        expect(getKeyAction(keyEvent("KeyW", { key: "w", altKey: true }), "Home", FREE)).toBe("pass");
+        expect(getKeyAction(keyEvent("Escape"), "Home", FREE)).toBe("pass");
+    });
+
+    it("leaves the Esc that releases the mouse to the engine, even as the Home key", () => {
+        expect(getKeyAction(keyEvent("Escape"), "Escape", { ...CAPTURED, releaseEscape: true })).toBe("pass");
+        expect(getKeyAction(keyEvent("Escape"), "Escape", { ...FREE, releaseEscape: true })).toBe("pass");
+    });
+
+    describe("while the mouse is captured", () => {
+        it("drops the Home key instead of closing the app", () => {
+            expect(getKeyAction(keyEvent("Home"), "Home", CAPTURED)).toBe("swallow");
+        });
+
+        it.each(["ctrlKey", "altKey", "metaKey"])("keeps %s chords from the menu", (modifier) => {
+            for (const key of ["v", "w"]) {
+                const event = keyEvent(`Key${key.toUpperCase()}`, { key, [modifier]: true });
+                expect(getKeyAction(event, "Home", CAPTURED)).toBe("shield");
+            }
+        });
+
+        it("keeps a bare Alt press from focusing the title bar menu", () => {
+            expect(getKeyAction(keyEvent("AltLeft", { key: "Alt", altKey: true }), "Home", CAPTURED)).toBe("shield");
+        });
+
+        it("drops only the Cmd chords on macOS", () => {
+            const chord = (modifier) => keyEvent("KeyW", { key: "w", [modifier]: true });
+            expect(getKeyAction(chord("metaKey"), "Home", CAPTURED_MAC)).toBe("swallow");
+            expect(getKeyAction(chord("ctrlKey"), "Home", CAPTURED_MAC)).toBe("shield");
+        });
+
+        it("lets plain keys reach the game", () => {
+            expect(getKeyAction(keyEvent("KeyW", { key: "w" }), "Home", CAPTURED)).toBe("pass");
+        });
+    });
+});
+
+describe("createEscapeTracker", () => {
+    const ESC = keyEvent("Escape");
+    const ESC_REPEAT = keyEvent("Escape", { repeat: true });
+    let tracker;
+
+    beforeEach(() => {
+        tracker = createEscapeTracker();
+        tracker.captureChanged(true, 0);
+    });
+
+    it("takes the Esc pressed while captured, but not a quick second one", () => {
+        expect(tracker.isReleaseEscape(ESC, true, 1000)).toBe(true);
+        tracker.captureChanged(false, 1010);
+        expect(tracker.isReleaseEscape(ESC, false, 1200)).toBe(false);
+    });
+
+    it("takes a single Esc that arrives just after the release", () => {
+        tracker.captureChanged(false, 1000);
+        expect(tracker.isReleaseEscape(ESC, false, 1010)).toBe(true);
+        expect(tracker.isReleaseEscape(ESC, false, 1200)).toBe(false);
+    });
+
+    it("keeps taking the auto-repeats of that Esc while it is held", () => {
+        expect(tracker.isReleaseEscape(ESC, true, 1000)).toBe(true);
+        tracker.captureChanged(false, 1010);
+        expect(tracker.isReleaseEscape(ESC_REPEAT, false, 3000)).toBe(true);
+    });
+
+    it("ignores an Esc long after the release, and other keys", () => {
+        tracker.captureChanged(false, 1000);
+        expect(tracker.isReleaseEscape(keyEvent("KeyW"), false, 1010)).toBe(false);
+        expect(tracker.isReleaseEscape(ESC, false, 1600)).toBe(false);
     });
 });

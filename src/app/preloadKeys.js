@@ -69,6 +69,7 @@ const RECEIVE_CHANNELS = [
     "setHomeScreenMode",
     "restoreHomeScreen",
     "setRegistryByApp",
+    "setMouseCapture",
     "toggleStatusBar",
     "serverStatus",
     "copyScreenshot",
@@ -172,10 +173,77 @@ function matchesKey(event, keyCode) {
     return event.code === keyCode && !event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey;
 }
 
+// The browser can deliver the Esc keydown that ends a pointer lock after the lock is already gone.
+// Matches the window brs-engine uses to swallow that same Esc.
+const CAPTURE_ESCAPE_WINDOW_MS = 500;
+
+/**
+ * Track which Esc keydown releases the mouse capture, as it must not also act as the Home key.
+ * Each release takes a single Esc (and its auto-repeats), so the next press works normally.
+ * @returns {object} - `captureChanged(captured, now)` and `isReleaseEscape(event, captured, now)`
+ */
+function createEscapeTracker() {
+    let releasedAt = -Infinity;
+    let seenWhileCaptured = false;
+    let isRelease = false;
+    return {
+        captureChanged(captured, now) {
+            // No Esc is due after the release when it was the one that caused it
+            releasedAt = captured || seenWhileCaptured ? -Infinity : now;
+            seenWhileCaptured = false;
+        },
+        isReleaseEscape(event, captured, now) {
+            if (event.code !== "Escape") {
+                return false;
+            }
+            if (!event.repeat) {
+                isRelease = captured || now - releasedAt < CAPTURE_ESCAPE_WINDOW_MS;
+                seenWhileCaptured = captured;
+                releasedAt = -Infinity;
+            }
+            return isRelease;
+        },
+    };
+}
+
+/**
+ * Decide what the preload does with a keydown before brs-engine sees it
+ * @param {object} event - The keyboard event
+ * @param {string} homeKeyCode - The converted code bound to the Home button
+ * @param {object} state - The current state
+ * @param {boolean} state.captured - True while the display has the mouse captured
+ * @param {boolean} state.releaseEscape - True for the Esc that releases the mouse
+ * @param {boolean} state.isMacOS - True when running on macOS
+ * @returns {string} - "paste" or "home" to run that action instead of the engine, "swallow" to drop
+ * the key, "shield" to let the engine have it but not the menu shortcuts, "pass" to leave it alone
+ */
+function getKeyAction(event, homeKeyCode, { captured, releaseEscape, isMacOS }) {
+    // The engine releases the mouse on this Esc and keeps it from the app, even if Esc is the Home key.
+    if (releaseEscape) {
+        return "pass";
+    }
+    const isHome = matchesKey(event, homeKeyCode);
+    if (captured) {
+        // macOS sends no keyup for a key released while Cmd is held, which would leave it stuck down.
+        if (isHome || (isMacOS && event.metaKey)) {
+            return "swallow";
+        }
+        // A game may use Ctrl or Alt along with WASD, which must not reach the menu: neither its
+        // accelerators (Ctrl+W) nor the title bar mnemonics on Windows and Linux (Alt+W).
+        return event.metaKey || event.ctrlKey || event.altKey ? "shield" : "pass";
+    }
+    if ((event.metaKey || event.ctrlKey) && event.key === "v") {
+        return "paste";
+    }
+    return isHome ? "home" : "pass";
+}
+
 module.exports = {
     SEND_CHANNELS,
     RECEIVE_CHANNELS,
     convertSettingsKey,
     convertSettingsChar,
     matchesKey,
+    createEscapeTracker,
+    getKeyAction,
 };

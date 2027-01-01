@@ -18,6 +18,7 @@ const statusFile = document.getElementById("statusFile");
 const statusIconVersion = document.getElementById("statusIconVersion");
 const statusAudio = document.getElementById("statusAudio");
 const statusIconAudio = document.getElementById("statusIconAudio");
+const statusMouse = document.getElementById("statusMouse");
 const statusVersion = document.getElementById("statusVersion");
 const statusDisplay = document.getElementById("statusDisplay");
 const statusLocale = document.getElementById("statusLocale");
@@ -98,6 +99,8 @@ brs.subscribe("statusbar", (event, data) => {
         api.send("setAudioMute", muted);
         setAudioStatus(muted);
         showToast(`Audio is ${muted ? "off" : "on"}`);
+    } else if (event === "mouseCapture") {
+        setMouseStatus(data);
     } else if (event === "resolution") {
         updateResolution(data.width, data.height);
     } else if (event === "display") {
@@ -163,6 +166,14 @@ export function setAudioStatus(mute) {
         statusIconAudio.innerHTML = "<i class='fa fa-volume-off'></i>";
     } else {
         statusIconAudio.innerHTML = "<i class='fa fa-volume-up'></i>";
+    }
+}
+
+// Show on the Status Bar that the mouse is captured, or in a Toast when the bar is hidden
+function setMouseStatus(captured) {
+    statusMouse.style.display = captured ? "" : "none";
+    if (captured && statusBar.style.visibility === "hidden") {
+        showToast("Mouse captured, press Esc to release it");
     }
 }
 
