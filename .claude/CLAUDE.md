@@ -115,10 +115,11 @@ The `overrides` block in `package.json` is what keeps it that way; verify empiri
 `package-lock-only` install with an override stripped, then `npm audit`) before touching it rather
 than assuming from the package name alone:
 
-- `dompurify: ^3.4.17` is load-bearing — `monaco-editor@0.56.0` pins an older `dompurify`, and 3.4.16
-  and below trip three DOMPurify advisories (1 critical, 1 high, 1 low). Monaco is a devDependency but
-  is bundled into `app/editor.js`, so this one ships even though `--omit=dev` can't see it.
-- `"minimatch@^10": "^11.0.1"` is load-bearing — minimatch below 11.0.1 trips GHSA-g3hv-75wg-m249, and
+- `dompurify: ^3.5.0` is load-bearing — `monaco-editor` (0.56.0 through 0.58.0) pins an older `dompurify`,
+  and everything below 3.5.0 trips GHSA-hrxw-jjj6-2g2j (high). Monaco is a devDependency but is bundled
+  into `app/editor.js`, so this one ships even though `--omit=dev` can't see it.
+- `"minimatch@^10": "^11.0.33"` is load-bearing — minimatch below 11.0.1 trips GHSA-g3hv-75wg-m249, 11.0.0
+  through 11.0.24 trip six more, and
   `app-builder-lib`, `eslint-plugin-sonarjs` and `filelist` all still ask for `^10` upstream. It is
   **version-scoped** on purpose, so the `minimatch@3`/`glob@7` subtree stays untouched (see the trap
   below). Major 11 dropped `makeRe`/`regexp` from the public API, but those consumers only use
@@ -127,7 +128,15 @@ than assuming from the package name alone:
   and diffing `asar list`: both produced the same 7757 entries. Drop it once all three ship `^11`.
 - `@electron/universal: ^3.0.6` is load-bearing — without it `app-builder-lib@26` resolves
   `universal@2.0.3`, whose `minimatch` is in the vulnerable range (6 moderate findings).
-- `@electron/asar: ^4.3.2` and `filelist: ^2.0.2` are not needed for the audit today. Without the asar
+- `"glob@^14": "^15.0.14"`, `"tar@^7": "^8.2.1"` and `"semver@~7.7.3": "^7.8.6"` are load-bearing and
+  version-scoped. They cover what `@electron/asar` (glob) and `app-builder-lib`/`node-gyp` (tar, semver)
+  ask for, whose own ranges stop short of the fixed releases. `glob@7` and `semver@5/6` stay untouched.
+  Verified on 2027-01-01 by packaging before and after: `asar list` gave the same 7757 entries.
+- `html-webpack-plugin` was removed on 2027-01-01: every published `html-minifier-terser` (<=8.0.0) is
+  flagged, so no override could clear it. `build/webpack.app.config.js` now renders `index.ejs` and
+  `editor.ejs` through `CopyWebpackPlugin`. Only `<%= name %>` placeholders work there, and each template
+  carries its own `<script defer>` tag for its bundle. Don't add the plugin back while that holds.
+- `@electron/asar: ^4.3.4` and `filelist: ^2.0.2` are not needed for the audit today. Without the asar
   override, `app-builder-lib` falls back to its pinned `3.4.1`, which uses `glob@7`/`minimatch@3`; neither
   is flagged. They mirror what `electron-builder@27-alpha` uses upstream (Node >=22.12) and keep the
   packaging verified above unchanged, so leave them in place. If the asar override stays, keep it at
